@@ -27,17 +27,5 @@ install-psmem: psmem
 psmem: $(OBJS)
 	$(CC) $(CFLAGS) -o psmem $(OBJS)
 
-smaps.o: src/smaps.c src/psmem.h
-	$(CC) $(CFLAGS) -c $<
-
-psmem.o: src/psmem.c src/psmem.h
-	$(CC) $(CFLAGS) -c $<
-
-output.o: src/output.c src/psmem.h
-	$(CC) $(CFLAGS) -c $<
-
-prog_list.o: src/prog_list.c src/psmem.h
-	$(CC) $(CFLAGS) -c $<
-
 clean:
 	-rm -f $(OBJS) psmem
