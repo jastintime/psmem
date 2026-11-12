@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
 	DIR* dp = opendir(PROC_DIRECTORY);
 	char path[PATH_SIZE];
 	char selfpath[PATH_SIZE];
-	double total = 0.0;
+	unsigned long total = 0;
 	struct program curr_program;
 	struct dirent *curr;
 	struct node *head,*currnode;
@@ -75,6 +75,3 @@ int main(int argc, char **argv) {
 	return 0;
 
 }
-
-
-

@@ -6,16 +6,14 @@
  * read_proc fills this struct, printSizes prints this struct.
 */
 struct program {
-	double private_mem;
-	double shared_mem;
+	unsigned long private_mem;
+	unsigned long shared_mem;
 	char name[NAME_SIZE];
-	int count;
+	unsigned int count;
 };
 
-/* printFormatSize prints a double representing
- * memory as bytes in the format MEM.X XiB
-*/
-void printFormatSize(double memoryAsBytes);
+/* printFormatSize prints memory as KiB in the format MEM.X XiB */
+void printFormatSize(unsigned long memory_as_kib);
 
 /* printSizes prints a line showing all the fields of the 
  * program struct in the following format
@@ -34,7 +32,7 @@ void printHeader(void);
  *                  MEM.X XiB
  * ==========================
 */
-void printTotal(double);
+void printTotal(unsigned long);
 
 /*
  * read_proc fills a program struct with the information 

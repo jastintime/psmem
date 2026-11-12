@@ -4,7 +4,7 @@
 void printHeader(void) {
 	printf(" Private  +   Shared  =  RAM used\tProgram\n\n");
 }
-void printTotal(double total) {
+void printTotal(unsigned long total) {
 	printf("---------------------------------\n");
 	printf("%24s"," ");
 	printFormatSize(total);
@@ -12,19 +12,32 @@ void printTotal(double total) {
 
 }
 
-void printFormatSize(double rawSize) {
+void printFormatSize(unsigned long rawSize) {
 	const char* const sizes[] = {"KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"};
 	int maxOrder = sizeof(sizes) / sizeof(sizes[0]);
 	int order = 0;
-	while (rawSize >= 1000 && order < maxOrder) {
-		rawSize /= 1024.0;
+	unsigned long whole = rawSize;
+	unsigned long rem = 0;
+	unsigned long tenths;
+
+	while (whole >= 1024 && order < maxOrder) {
+		rem = whole % 1024;
+		whole /= 1024;
 		order++;
 	}
+
+	/* round the remainder */
+	tenths = (rem * 10 + 512) / 1024;
+	if (tenths == 10) {
+		whole++;
+		tenths = 0;
+	}
+
 	/* our memory is higher than YiB */
 	if (order == maxOrder) {
 		printf("%9s","MEMOUT");
 	} else {
-		printf("%5.1f %3s", rawSize, sizes[order]);
+		printf("%3lu.%1lu %3s", whole, tenths, sizes[order]);
 	}
 }
 
@@ -36,9 +49,7 @@ void printSizes(struct program p) {
 	printFormatSize(p.private_mem + p.shared_mem);
 	printf("\t%.*s",NAME_SIZE - 1, p.name);
 	if (p.count > 0) {
-		printf(" (%d)", p.count + 1);
+		printf(" (%u)", p.count + 1);
 	}
 	printf("\n");
 }
-
-

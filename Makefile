@@ -27,5 +27,7 @@ install-psmem: psmem
 psmem: $(OBJS)
 	$(CC) $(CFLAGS) -o psmem $(OBJS)
 
+$(OBJS): psmem.h
+
 clean:
 	-rm -f $(OBJS) psmem

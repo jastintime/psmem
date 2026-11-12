@@ -11,11 +11,11 @@ int read_proc(struct program* prog, const char *pid_dir) {
 	 * pid_max 32 bit is 32768 
 	 * sp is smaps_rollup */
 	FILE *sp;
-	double private = 0;
-	double private_huge = 0;
-	/*double shared_huge = 0;*/
-	double pss = 0;
-	double shared = 0;
+	unsigned long private = 0;
+	unsigned long private_huge = 0;
+	/*unsigned long shared_huge = 0;*/
+	unsigned long  pss = 0;
+	unsigned long shared = 0;
 	int have_pss = 0;
 	if (chdir(pid_dir) < 0) {
 		return -1;
@@ -29,9 +29,9 @@ int read_proc(struct program* prog, const char *pid_dir) {
 	}
 	while (fgets(line, sizeof(line), sp)) {
 		char key[32];
-		double value;
+		unsigned long value;
 		/* read key until : ignoring :, then get our number*/
-		int ret = sscanf(line, "%31[^:]: %lf", key, &value);
+		int ret = sscanf(line, "%31[^:]: %lu", key, &value);
 		if (ret == 2) {
 			if (strcmp(key, "Private_Clean") == 0) { 
 				private += value;
@@ -52,12 +52,14 @@ int read_proc(struct program* prog, const char *pid_dir) {
 			/*	shared_huge += value;*/
 			}
 			if (strcmp(key, "Pss") == 0) { 
-				have_pss = 1;
-				pss += value + 0.5; 
+				have_pss += 1;
+				pss += value;
 			}
 		}
 	}
 	if (have_pss) {
+		/* average error of 0.5 per pss , if have_pss is odd we lose some precision */
+		pss += (have_pss / 2);
 		shared = pss - private;
 	}
 	/* missing shared_huge usage*/
