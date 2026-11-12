@@ -12,9 +12,6 @@ struct program {
 	unsigned int count;
 };
 
-/* printFormatSize prints memory as KiB in the format MEM.X XiB */
-void printFormatSize(unsigned long memory_as_kib);
-
 /* printSizes prints a line showing all the fields of the 
  * program struct in the following format
  * PRIVATE_MEM + SHARED_MEM = TOTAL_MEM  NAME (COUNT)
@@ -43,21 +40,6 @@ void printTotal(unsigned long);
  * return 0 on success, -1 on failure.
  */
 int read_proc(struct program*, const char *pid_dir);
-
-/*
- * getCmdName writes the command name of the process in the
- * given pid directory to the cmdName string.
- * NOTE: This function modifies the current working directory,
- * save it if you need it.
-*/
-int getCmdName(char* cmdName, const char* pid_dir);
-
-/*
- * all_digits reports if a string is all numbers.
- * returns 0 if the given string is all numbers and 1 if 
- * it contains any character that isn't a number.
- */
-int all_digits(const char *str);
 
 /* a node of programs, used for implementing a linked list. */
 struct node {

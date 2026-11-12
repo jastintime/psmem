@@ -4,15 +4,9 @@
 void printHeader(void) {
 	printf(" Private  +   Shared  =  RAM used\tProgram\n\n");
 }
-void printTotal(unsigned long total) {
-	printf("---------------------------------\n");
-	printf("%24s"," ");
-	printFormatSize(total);
-	printf("\n=================================\n");
 
-}
-
-void printFormatSize(unsigned long rawSize) {
+/* printFormatSize prints memory as KiB in the format MEM.X XiB */
+static void printFormatSize(unsigned long rawSize) {
 	const char* const sizes[] = {"KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"};
 	int maxOrder = sizeof(sizes) / sizeof(sizes[0]);
 	int order = 0;
@@ -39,6 +33,14 @@ void printFormatSize(unsigned long rawSize) {
 	} else {
 		printf("%3lu.%1lu %3s", whole, tenths, sizes[order]);
 	}
+}
+
+void printTotal(unsigned long total) {
+	printf("---------------------------------\n");
+	printf("%24s"," ");
+	printFormatSize(total);
+	printf("\n=================================\n");
+
 }
 
 void printSizes(struct program p) {

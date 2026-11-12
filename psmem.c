@@ -4,7 +4,12 @@
 #include <unistd.h>
 #include "psmem.h"
 
-int all_digits(const char *str) {
+/*
+ * all_digits reports if a string is all numbers.
+ * returns 0 if the given string is all numbers and 1 if 
+ * it contains any character that isn't a number.
+ */
+static int all_digits(const char *str) {
 	for(; *str != '\0'; ++str) {
 		if((*str) < '0' || (*str) > '9') {
 			return 1;
