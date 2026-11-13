@@ -7,8 +7,7 @@
 static int getParentName(char* cmdName, const char* pid_dir) {
 	FILE *cp;
 	char cmdline[BUFSIZ];
-	char path[PATH_SIZE];
-	memset(&path, 0, sizeof(path));
+	char path[PATH_SIZE] = {0};
 	if (chdir(pid_dir) < 0) {
 		return -1;
 	}
@@ -37,18 +36,16 @@ static int getParentName(char* cmdName, const char* pid_dir) {
 int getCmdName(char* cmdName, const char* pid_dir) {
 	char cmdline[BUFSIZ];
 	FILE *cp,*pp;
-	char path[PATH_SIZE];
+	char path[PATH_SIZE] = {0};
 	char exe[PATH_SIZE];
 	char proc_status[BUFSIZ];
 	char cmd[BUFSIZ];
 	char line[BUFSIZ];
-	char p_exe[PATH_SIZE];
+	char p_exe[PATH_SIZE] = {0};
 	int ppid = 0;
 	if (chdir(pid_dir) < 0) {
 		return -1;
 	}
-	memset(&p_exe, 0, sizeof(p_exe)); 
-	memset(&path, 0, sizeof(path)); 
 	cp = fopen("cmdline", "r");
 	if (!cp) {
 		return -1;

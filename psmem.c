@@ -24,11 +24,10 @@ int main(int argc, char **argv) {
 	char path[PATH_SIZE];
 	char selfpath[PATH_SIZE];
 	unsigned long total = 0;
-	struct program curr_program;
+	struct program curr_program = {0};
 	struct dirent *curr;
 	struct node *head,*currnode;
 	head = NULL;
-	memset(&curr_program, 0, sizeof(curr_program)); 
 	if (!dp) {
 		return 1;
 	}
