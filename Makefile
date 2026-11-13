@@ -4,7 +4,7 @@
 .PHONY: clean all install install-man install-psmem
 
 CC = cc
-CFLAGS = -O2 -g -Wall -Werror -Wextra -Winit-self -Wuninitialized -pedantic -ansi -D_DEFAULT_SOURCE -Wunreachable-code
+CFLAGS = -O2 -g -Wall -Werror -Wextra -Winit-self -Wuninitialized -pedantic -ansi -D_DEFAULT_SOURCE -Wunreachable-code -Wconversion
 OBJS = smaps.o psmem.o output.o prog_list.o
 
 DESTDIR = 
@@ -27,7 +27,7 @@ install-psmem: psmem
 psmem: $(OBJS)
 	$(CC) $(CFLAGS) -o psmem $(OBJS)
 
-$(OBJS): psmem.h
+$(OBJS): psmem.h Makefile
 
 clean:
 	-rm -f $(OBJS) psmem

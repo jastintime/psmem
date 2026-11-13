@@ -131,9 +131,9 @@ int read_proc(struct program* prog, const char *pid_dir) {
 	unsigned long private = 0;
 	unsigned long private_huge = 0;
 	/*unsigned long shared_huge = 0;*/
-	unsigned long  pss = 0;
+	unsigned long pss = 0;
 	unsigned long shared = 0;
-	int have_pss = 0;
+	unsigned long have_pss = 0;
 	if (chdir(pid_dir) < 0) {
 		return -1;
 	}
