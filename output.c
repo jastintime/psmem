@@ -14,7 +14,8 @@ static void printFormatSize(unsigned long rawSize) {
 	unsigned long rem = 0;
 	unsigned long tenths;
 
-	while (whole >= 1024 && order < maxOrder) {
+	/* this is NOT an error, division by 1000 is done to keep it 3 digits long */
+	while (whole >= 1000 && order < maxOrder) {
 		rem = whole % 1024;
 		whole /= 1024;
 		order++;
