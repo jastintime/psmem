@@ -13,7 +13,7 @@ A clone of [ps\_mem](https://github.com/pixelb/ps_mem) written in C.
 
 ## Dependencies
 
-psmem requires POSIX make, an ANSI C compiler, the feature macro `DEFAULT_SOURCE`, `stdio.h`, `stdlib.h`, `string.h`, `unistd.h`, `libgen.h` and `dirent.h`.
+psmem requires POSIX make, an ANSI C compiler, the feature macro `DEFAULT_SOURCE`, `stdio.h`, `stdlib.h`, `unistd.h`, `fcntl.h` and `dirent.h`.
 
 ## Installing
 

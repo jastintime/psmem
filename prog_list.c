@@ -1,7 +1,5 @@
 #include "psmem.h"
 #include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 
 
 int prog_list_add(struct node **head, struct program prog) {
@@ -20,7 +18,7 @@ int prog_list_add(struct node **head, struct program prog) {
 
 	while (temp->next != NULL) {
 		temp = temp->next;
-		if (strcmp(temp->prog.name,prog.name) == 0) {
+		if (equal(temp->prog.name,prog.name)) {
 			temp->prog.private_mem += prog.private_mem;
 			temp->prog.shared_mem += prog.shared_mem;
 			temp->prog.count += 1;

@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <dirent.h>
-#include <string.h>
 #include <unistd.h>
 #include "psmem.h"
 
@@ -20,9 +19,11 @@ static int all_digits(const char *str) {
 
 
 int main(int argc, char **argv) {
+	int ret = 0;
 	DIR* dp = opendir(PROC_DIRECTORY);
-	char path[PATH_SIZE];
-	char selfpath[PATH_SIZE];
+	struct str path = {0};
+	struct str selfpath = {0};
+	int len = 0;
 	unsigned long total = 0;
 	struct program curr_program = {0};
 	struct dirent *curr;
@@ -31,36 +32,41 @@ int main(int argc, char **argv) {
 	if (!dp) {
 		return 1;
 	}
+	setbuf(stdout, NULL);
 	(void) argv;
 	if (argc > 1) {
-		printf("psmem version 1.0\n");
-		printf("Usage: psmem [NO OPTIONS]\n\n");
-		printf("report memory usage of running programs.\n");
-		printf("running psmem with superuser permissions will provide more accurate results.\n");
-		printf("\nTry `man psmem` for more information.\n");
-		printf("Report bugs to <https://github.com/jastintime/psmem/issues>\n");
-		return 0;
+		printf("psmem version 1.0\n"
+		       "Usage: psmem [NO OPTIONS]\n\n"
+		       "report memory usage of running programs.\n"
+		       "running psmem with superuser permissions will provide more accurate results.\n"
+		       "\nTry `man psmem` for more information.\n"
+		       "Report bugs to <https://github.com/jastintime/psmem/issues>\n");
+		goto close_dp;
 	}
-	if (snprintf(selfpath,sizeof(selfpath), "%ld", (long) getpid()) < 0) {
-		return 1;
+	len = snprintf(selfpath.s, sizeof(selfpath.s), "%ld", (long) getpid());
+	if (len < 0) {
+		ret = 1;
+		goto close_dp;
 	}
+	selfpath.len = len;
+
 	printHeader();
 	while((curr = readdir(dp))) {
-		if (chdir(PROC_DIRECTORY) < 0) {
-			return 1;
-		}
 		if(curr->d_type == DT_DIR && all_digits(curr->d_name) == 0) {
-			if (snprintf(path,sizeof(path), PROC_DIRECTORY"%s", curr->d_name) < 0) {
+			struct str d_name = nullstr_to_str(curr->d_name);
+			struct str proc = S(PROC_DIRECTORY);
+			path = concat_str(proc, d_name);
+			if (errstr(path))
 				return 1;
-			}
-			if (strcmp(curr->d_name, selfpath) == 0) {
+			if (equal(d_name, selfpath)) {
 				continue;
 			}
 			if (read_proc(&curr_program, path) != 0) {
 				continue;
 			}
 			if (prog_list_add(&head,curr_program) < 0) {
-				return 1;
+				ret = 1;
+				goto close_dp;
 			}
 			total += curr_program.private_mem + curr_program.shared_mem;
 		}
@@ -73,9 +79,10 @@ int main(int argc, char **argv) {
 	}
 	prog_list_free(&head);
 	printTotal(total);
+close_dp:
 	if (closedir(dp) < 0) {
 		return 1;
 	}
-	return 0;
+	return ret;
 
 }

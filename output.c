@@ -49,7 +49,7 @@ void printSizes(struct program p) {
 	printFormatSize(p.shared_mem);
 	printf(" = ");
 	printFormatSize(p.private_mem + p.shared_mem);
-	printf("\t%.*s",NAME_SIZE - 1, p.name);
+	printf("\t%.*s",p.name.len, p.name.s);
 	if (p.count > 0) {
 		printf(" (%u)", p.count + 1);
 	}
