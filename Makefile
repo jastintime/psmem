@@ -5,7 +5,7 @@
 
 CC = cc
 CFLAGS = -O2 -g -Wall -Werror -Wextra -Winit-self -Wuninitialized -pedantic -ansi -D_DEFAULT_SOURCE -Wunreachable-code -Wconversion
-OBJS = smaps.o psmem.o output.o prog_list.o string.o
+OBJS = smaps.o psmem.o output.o prog_table.o string.o
 
 DESTDIR = 
 PREFIX = /usr/local

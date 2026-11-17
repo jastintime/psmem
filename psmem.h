@@ -1,6 +1,7 @@
 #define NAME_SIZE 8192
-#define PATH_SIZE 4096
 #define PROC_DIRECTORY "/proc/"
+#define MAX_LOAD 0.75
+#define DIRECT_ENTRIES 64
 
 struct str {
 	char s[NAME_SIZE];
@@ -64,26 +65,18 @@ void printTotal(unsigned long);
  */
 int read_proc(struct program*, struct str pid_dir);
 
-/* a node of programs, used for implementing a linked list. */
-struct node {
-	struct program prog;
-	struct node *next;
+
+/* entries are kept directly in the table, malloc is only used for the less common case where
+ * we have more entries
+*/ 
+struct table {
+	int capacity;
+	int count;
+	struct program directEntries[DIRECT_ENTRIES];
+	struct program *indirectEntries;
 };
 
-/*
- * prog_list_add adds a program to the linked list.
- * If there exists a node in the linked list with the same
- * name their values will be combined,otherwise it is appended.
-*/ 
-int prog_list_add(struct node **list, struct program);
-
-/*
- * prog_list_free frees the linked list.
-*/
-void prog_list_free(struct node **list);
-
-/*
- * mergeSort sorts the linked list by the total memory usage
- * in ascending order.
-*/
-void mergeSort(struct node **list);
+#define TABLE_INIT { DIRECT_ENTRIES, 0, {{0}}, NULL }
+void tableDestroy(struct table *table);
+int tableAdd(struct table *table, struct program prog);
+void heapSort(struct table*);

@@ -27,8 +27,8 @@ int main(int argc, char **argv) {
 	unsigned long total = 0;
 	struct program curr_program = {0};
 	struct dirent *curr;
-	struct node *head,*currnode;
-	head = NULL;
+	struct table table = TABLE_INIT;
+	int i;
 	if (!dp) {
 		return 1;
 	}
@@ -64,20 +64,28 @@ int main(int argc, char **argv) {
 			if (read_proc(&curr_program, path) != 0) {
 				continue;
 			}
-			if (prog_list_add(&head,curr_program) < 0) {
+			if (tableAdd(&table, curr_program) < 0) {
 				ret = 1;
 				goto close_dp;
 			}
+
 			total += curr_program.private_mem + curr_program.shared_mem;
 		}
 	}
-	mergeSort(&head);
-	currnode = head;
-	while (currnode) {
-		printSizes(currnode->prog);
-		currnode = currnode->next;
+	heapSort(&table);
+	for (i = 0; i < table.capacity; i++) {
+		struct program *entry;
+		struct str empty = {0};
+
+		if (i < DIRECT_ENTRIES)
+			entry = &table.directEntries[i];
+		else
+			entry = &table.indirectEntries[i - DIRECT_ENTRIES];
+
+		if (!equal(empty, entry->name))
+			printSizes(*entry);
 	}
-	prog_list_free(&head);
+	tableDestroy(&table);
 	printTotal(total);
 close_dp:
 	if (closedir(dp) < 0) {
