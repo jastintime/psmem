@@ -56,14 +56,11 @@ void printHeader(void);
 void printTotal(unsigned long);
 
 /*
- * read_proc fills a program struct with the information 
- * available at pid_dir, a string of the pid directory in the
- * /proc/INT format.
- * NOTE: This function modifies the current working directory,
- * save it if you need it.
+ * read_proc fills a program struct with the information for that pid.
+ * pidfd is the file descriptor for /proc/PID, and procfd is the file descriptor for /proc/
  * return 0 on success, -1 on failure.
  */
-int read_proc(struct program*, struct str pid_dir);
+int read_proc(struct program*, int procfd, int pidfd);
 
 
 /* entries are kept directly in the table, malloc is only used for the less common case where

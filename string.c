@@ -6,30 +6,6 @@ int errstr(struct str s1) {
 	return 0;
 }
 
-/* concatenates two strings, s1 and s2 must be valid strings.
- * output is always null terminated, if s1 and s2 are longer than the allowed sizes than
- * this returns an invalid string with a negative length.
-*/
-struct str concat_str(struct str s1, struct str s2) {
-	struct str result = {0};
-	int i;
-
-	if (s1.len + s2.len > (int)sizeof(s1.s) - 1) {
-		result.len = -1;
-		return result;
-	}
-
-	for (i = 0; i < s1.len; i++)
-		result.s[result.len++] = s1.s[i];
-
-	for (i = 0; i < s2.len; i++)
-		result.s[result.len++] = s2.s[i];
-
-	result.s[result.len] = '\0';
-
-	return result;
-}
-
 /* turns a nullstr to a length str, if the nullstr is larger than the fixed 8192, this returns
  * an error string with a negative length.
 */

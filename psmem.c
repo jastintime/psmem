@@ -1,7 +1,14 @@
 #include <stdio.h>
 #include <dirent.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include "psmem.h"
+
+
+static int nullstr_equal(char *a, char *b) {
+	while(*a != '\0' && *a == *b) ++a, ++b;
+	return *a == *b;
+}
 
 /*
  * all_digits reports if a string is all numbers.
@@ -21,16 +28,20 @@ static int all_digits(const char *str) {
 int main(int argc, char **argv) {
 	int ret = 0;
 	DIR* dp = opendir(PROC_DIRECTORY);
-	struct str path = {0};
-	struct str selfpath = {0};
-	int len = 0;
+	int procfd;
 	unsigned long total = 0;
+	char pidstr[sizeof(unsigned long) * 16 + 1];
 	struct program curr_program = {0};
 	struct dirent *curr;
 	struct table table = TABLE_INIT;
 	int i;
 	if (!dp) {
 		return 1;
+	}
+	procfd = dirfd(dp);
+	if (procfd < 0) {
+		ret = 1;
+		goto close_dp;
 	}
 	setbuf(stdout, NULL);
 	(void) argv;
@@ -43,27 +54,29 @@ int main(int argc, char **argv) {
 		       "Report bugs to <https://github.com/jastintime/psmem/issues>\n");
 		goto close_dp;
 	}
-	len = snprintf(selfpath.s, sizeof(selfpath.s), "%ld", (long) getpid());
-	if (len < 0) {
+	if (snprintf(pidstr, sizeof(pidstr), "%ld", (long) getpid()) < 0) {
 		ret = 1;
 		goto close_dp;
 	}
-	selfpath.len = len;
 
 	printHeader();
 	while((curr = readdir(dp))) {
 		if(curr->d_type == DT_DIR && all_digits(curr->d_name) == 0) {
-			struct str d_name = nullstr_to_str(curr->d_name);
-			struct str proc = S(PROC_DIRECTORY);
-			path = concat_str(proc, d_name);
-			if (errstr(path))
-				return 1;
-			if (equal(d_name, selfpath)) {
+			int pidfd;
+			int readError;
+			if (nullstr_equal(curr->d_name, pidstr)) {
 				continue;
 			}
-			if (read_proc(&curr_program, path) != 0) {
+			pidfd = openat(procfd, curr->d_name, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+			if (pidfd < 0)
 				continue;
-			}
+
+			readError = read_proc(&curr_program, procfd, pidfd);
+			close(pidfd);
+
+			if (readError)
+				continue;
+
 			if (tableAdd(&table, curr_program) < 0) {
 				ret = 1;
 				goto close_dp;

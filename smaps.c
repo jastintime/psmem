@@ -23,12 +23,26 @@ static struct str basename(struct str path) {
 	return ans;
 }
 
-static struct str getParentName(struct str pid_dir) {
-	struct str exe_path = S("/exe");
+static struct str getParentName(int procfd, unsigned long ppid) {
 	struct str exe = {0};
-	exe_path = concat_str(pid_dir, exe_path);
+	int ppidfd;
+	char ppidstr[sizeof(unsigned long) * 16 + 1] = {0};
+	/* replace this with a string to long function */
+	snprintf(ppidstr, sizeof(ppidstr), "%ld", ppid);
 
-	exe.len = (int) readlink(exe_path.s, exe.s, sizeof(exe.s) - 1);
+	ppidfd = openat(procfd, ppidstr, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	if (ppidfd < 0) {
+		exe.len = -1;
+		return exe;
+	}
+
+	exe.len = (int) readlinkat(ppidfd,"exe", exe.s, sizeof(exe.s) - 1);
+	close(ppidfd);
+
+	if (exe.len < 0) {
+		exe.len = -1;
+		return exe;
+	}
 
 	exe = basename(exe);
 
@@ -69,22 +83,17 @@ static int read_stat(int statfd, struct str *comm, unsigned long *ppid)
 }
 
 
-struct str getCmdName(struct str pid_dir) {
+static struct str getCmdName(int procfd, int pidfd) {
 	struct str cmdName = {0};
 	int statfd;
 	struct str exe = {0};
-	struct str p_exe = {0};
-	struct str exe_path = S("/exe");
-	struct str stat_path = S("/stat");
 	struct str comm = {0};
 	unsigned long ppid = 0;
 
 	/* default to err str */
 	cmdName.len = -1;
 
-	exe_path = concat_str(pid_dir, exe_path);
-
-	exe.len = (int) readlink(exe_path.s, exe.s, sizeof(exe.s) - 1);
+	exe.len = (int) readlinkat(pidfd, "exe", exe.s, sizeof(exe.s) - 1);
 
 	if (exe.len < 0)
 		return cmdName;
@@ -94,8 +103,7 @@ struct str getCmdName(struct str pid_dir) {
 	if (exe.len < 0)
 		return cmdName;
 
-	stat_path = concat_str(pid_dir, stat_path);
-	statfd = open(stat_path.s, O_RDONLY);
+	statfd = openat(pidfd, "stat", O_RDONLY);
 
 	if (statfd < 0) {
 		cmdName.len = -1;
@@ -116,11 +124,7 @@ struct str getCmdName(struct str pid_dir) {
 	/* comm is not the prefix of exe, we check our parent and if the parent
 	 * has the same exe as the child, the childs name is the exe */
 	if (ppid) {
-		char long_to_nullstr[512];
-		struct str parent_path = S(PROC_DIRECTORY);
-		snprintf(long_to_nullstr, sizeof(long_to_nullstr) -1, "%lu", ppid);
-		parent_path = concat_str(parent_path, nullstr_to_str(long_to_nullstr));
-		p_exe = getParentName(parent_path);
+		struct str p_exe = getParentName(procfd, ppid);
 		if (equal(p_exe, exe)) {
 			cmdName = exe;
 		}
@@ -203,13 +207,11 @@ static int read_values(int fd, struct program *prog)
 	return 0;
 }
 
-int read_proc(struct program* prog, struct str pid_dir) {
+int read_proc(struct program* prog, int procfd, int pidfd) {
 
 	int fd;
-	struct str smaps_rollup = S("/smaps_rollup");
-	struct str smaps_dir = concat_str(pid_dir, smaps_rollup);
 
-	fd = open(smaps_dir.s, O_RDONLY);
+	fd = openat(pidfd, "smaps_rollup", O_RDONLY);
 	if (fd < 0) {
 		return -1;
 	}
@@ -217,7 +219,7 @@ int read_proc(struct program* prog, struct str pid_dir) {
 	if(close(fd)) {
 		return -1;
 	}
-	prog->name = getCmdName(pid_dir);
+	prog->name = getCmdName(procfd, pidfd);
 	if (errstr(prog->name)) {
 		return -1;
 	}
