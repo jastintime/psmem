@@ -5,6 +5,8 @@ psmem
 
 A clone of [ps\_mem](https://github.com/pixelb/ps_mem) written in C. 
 
+psmem is considered feature complete, report bugs if you find them.
+
 ![An imagine showing psmem running](example.png)
 
 ## Features
@@ -13,7 +15,7 @@ A clone of [ps\_mem](https://github.com/pixelb/ps_mem) written in C.
 
 ## Dependencies
 
-psmem requires POSIX make, an ANSI C compiler, the feature macro `DEFAULT_SOURCE`, `stdio.h`, `stdlib.h`, `unistd.h`, `fcntl.h` and `dirent.h`.
+psmem requires POSIX make, an ANSI C compiler, the feature macro `DEFAULT_SOURCE`, `stdio.h`, `stdlib.h`, `stddef.h`, `unistd.h`, `fcntl.h` and `dirent.h`.
 
 ## Installing
 
@@ -31,16 +33,6 @@ ps\_mem has some hacks to work with really old versions of the linux kernel(2.6.
 
 For example `--total` can be naively implemented as `psmem | tail -n 2 | head -n 1 | xargs`.
 
-FreeBSD support is also not yet added, if you'd like this all you would need to do is change the PROC\_DIRECTORY macro to `/compat/linux/proc` at build time and implement `smaps` support, PR's welcomed.
-
-## Contributing
-
-psmem is written in a plain C style, try to avoid introducing new dependencies and follow the same style. Features and ideas that can be implemented through a script or are better placed in a different tool will most likely be rejected. The Todo section is a good guideline for contributions.
-
-## Todo
-
-- [ ] Fallback to `smaps` if we cannot find `smaps_rollup`
-
-
-
-
+psmem uses unsigned longs to represent memory usage as opposed to doubles, this
+makes the rounding a bit less accurate for small memory usages but has the
+advantage that it's the same type that the kernel uses to represent memory.

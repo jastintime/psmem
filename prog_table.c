@@ -3,9 +3,9 @@
 
 static unsigned long hashStr(struct str key) {
 	unsigned long hash = 2166136261u;
-	int i;
+	size_t i;
 	for (i = 0; i < key.len; i++) {
-		hash ^= (unsigned char)key.s[i];
+		hash ^= (unsigned char)str_data(key)[i];
 		hash *= 1677619u;
 	}
 	return hash;
@@ -26,8 +26,8 @@ void tableDestroy(struct table *table) {
 }
 
 static struct program* findEntry(struct table *table, struct str key) {
-	size_t capacity = (size_t) table->capacity;
-	size_t index = (size_t) hashStr(key) % capacity;
+	size_t capacity = table->capacity;
+	size_t index = hashStr(key) % capacity;
 	for (;;) {
 		struct program *entry = entryAt(table,index);
 		struct str empty = {0};
@@ -38,19 +38,19 @@ static struct program* findEntry(struct table *table, struct str key) {
 	}
 }
 
-static int tableResize(struct table* table, int newCapacity) {
+static int tableResize(struct table* table, size_t newCapacity) {
 	size_t i;
 	struct table newTable = {0};
 
 	newTable.capacity = newCapacity;
 
 	if (newCapacity > DIRECT_ENTRIES) {
-		newTable.indirectEntries = calloc((size_t)newCapacity - DIRECT_ENTRIES, sizeof(struct program));
+		newTable.indirectEntries = calloc(newCapacity - DIRECT_ENTRIES, sizeof(struct program));
 		if (!newTable.indirectEntries)
 			return 0;
 	}
 
-	for (i = 0; i < (size_t) table->capacity; i++) {
+	for (i = 0; i < table->capacity; i++) {
 		struct program *oldEntry = entryAt(table, i);
 		struct str empty = {0};
 		if (!equal(empty, oldEntry->name)) {
@@ -74,7 +74,8 @@ int tableAdd(struct table *table, struct program prog) {
 	struct str empty = {0};
 	struct program *entry;
 
-	if (table->count + 1 > table->capacity * MAX_LOAD) {
+	/* max load = 0.75 */
+	if ((table->count + 1) * 4 > table->capacity * 3) {
 		if (!tableResize(table, table->capacity * 2))
 			return -1;
 		
@@ -108,7 +109,7 @@ static int tableCompact(struct table *table) {
 	size_t read;
 	struct str empty = {0};
 
-	for (read = 0; read < (size_t)table->capacity; read++) {
+	for (read = 0; read < table->capacity; read++) {
 		struct program *src = entryAt(table, read);
 		if (!equal(src->name, empty)) {
 			if (write != read)
@@ -117,7 +118,7 @@ static int tableCompact(struct table *table) {
 		}
 	}
 
-	table->count = (int) write;
+	table->count = write;
 
 	if (table->count <= DIRECT_ENTRIES && table->indirectEntries != NULL) {
 		free(table->indirectEntries);
@@ -132,7 +133,7 @@ void heapSort(struct table *table) {
 	size_t i = 0;
 	size_t end;
 	tableCompact(table);
-	for (i = 1; i < (size_t)table->count; i++) {
+	for (i = 1; i < table->count; i++) {
 		size_t child = i;
 		while (child > 0) {
 			size_t parent = (child - 1) / 2;
@@ -142,9 +143,9 @@ void heapSort(struct table *table) {
 			child = parent;
 		}
 	}
-	for (end = (size_t) table->count; end > 1;) {
+	for (end = table->count; end > 1;) {
 		size_t parent = 0;
-		--end;
+		end--;
 		swapEntries(table, 0, end);
 
 		for (;;) {

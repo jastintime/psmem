@@ -31,10 +31,11 @@ int main(int argc, char **argv) {
 	int procfd;
 	unsigned long total = 0;
 	char pidstr[sizeof(unsigned long) * 16 + 1];
+	struct buffer namebuf = { {0}, NULL, 0, DIRECT_BUFFER_SIZE };
 	struct program curr_program = {0};
 	struct dirent *curr;
 	struct table table = TABLE_INIT;
-	int i;
+	size_t i;
 	if (!dp) {
 		return 1;
 	}
@@ -71,7 +72,7 @@ int main(int argc, char **argv) {
 			if (pidfd < 0)
 				continue;
 
-			readError = read_proc(&curr_program, procfd, pidfd);
+			readError = read_proc(&curr_program, procfd, pidfd, &namebuf);
 			close(pidfd);
 
 			if (readError)
@@ -79,7 +80,7 @@ int main(int argc, char **argv) {
 
 			if (tableAdd(&table, curr_program) < 0) {
 				ret = 1;
-				goto close_dp;
+				goto close_namebuf;
 			}
 
 			total += curr_program.private_mem + curr_program.shared_mem;
@@ -100,6 +101,8 @@ int main(int argc, char **argv) {
 	}
 	tableDestroy(&table);
 	printTotal(total);
+close_namebuf:
+	bufferDestroy(&namebuf);
 close_dp:
 	if (closedir(dp) < 0) {
 		return 1;

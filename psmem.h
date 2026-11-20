@@ -1,28 +1,38 @@
-#define NAME_SIZE 8192
+#include <stddef.h>
+#define DIRECT_BUFFER_SIZE 4096
 #define PROC_DIRECTORY "/proc/"
-#define MAX_LOAD 0.75
 #define DIRECT_ENTRIES 64
 
-struct str {
-	char s[NAME_SIZE];
-	int len;
+/* buffer that backs strings, direct is used until capacity > DIRECT_BUFFER_SIZE
+ * strings are stored as offsets and as such indirect can be reallocated.
+ * in the common case, no dynamic allocation is used.
+*/
+struct buffer {
+	char direct[DIRECT_BUFFER_SIZE];
+	char *indirect;
+	size_t len;
+	size_t capacity;
 };
 
-#define S(s) {s, (int)(sizeof(s) - 1)}
+void bufferDestroy(struct buffer *);
 
-int errstr(struct str s1);
-
-/* concatenates two strings, s1 and s2 must be valid strings.
- * output is always null terminated, if s1 and s2 are longer than the allowed sizes than
- * this returns an invalid string with a negative length.
+/* strings are immutable length strings, they are allocated in an underlying buffer
+ * with offsets smaller than DIRECT_BUFFER_SIZE being directly in direct, with larger
+ * offsets being at indirect + (offset- DIRECT_BUFFER_SIZE)
 */
-struct str concat_str(struct str s1, struct str s2);
+struct str {
+	struct buffer *buf;
+	size_t offset;
+	size_t len;
+};
 
 /* turns a nullstr to a length str, if the nullstr is larger than the fixed 8192, this returns
  * an error string with a negative length.
 */
-struct str nullstr_to_str(char* nullstr);
+int nullstr_to_str(char* nullstr, struct buffer *buf, struct str *str);
 
+int str_copy(struct str src, struct str *dst);
+char* str_data(struct str);
 int equal(struct str s1, struct str s2);
 int prefix(struct str s1, struct str s2);
 
@@ -60,15 +70,15 @@ void printTotal(unsigned long);
  * pidfd is the file descriptor for /proc/PID, and procfd is the file descriptor for /proc/
  * return 0 on success, -1 on failure.
  */
-int read_proc(struct program*, int procfd, int pidfd);
+int read_proc(struct program*, int procfd, int pidfd, struct buffer *namebuf);
 
 
 /* entries are kept directly in the table, malloc is only used for the less common case where
  * we have more entries
 */ 
 struct table {
-	int capacity;
-	int count;
+	size_t capacity;
+	size_t count;
 	struct program directEntries[DIRECT_ENTRIES];
 	struct program *indirectEntries;
 };
